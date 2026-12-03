@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof Lab｜数学的帰納法を学ぼう</title>
+<style>
+:root{--ink:#17243a;--muted:#63718a;--line:#dce4ef;--blue:#2864dc;--pale:#edf3ff;--green:#16865b;--red:#c43e4b;--gold:#a56a00;--bg:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}
+header{background:linear-gradient(120deg,#162c54,#2864dc);color:white;padding:26px max(20px,calc((100% - 1120px)/2))}
+header h1{margin:0;font-size:clamp(25px,4vw,36px)}header p{margin:5px 0 0;color:#dce8ff}
+main{max-width:1120px;margin:22px auto;padding:0 16px 50px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 15px;border-radius:12px;cursor:pointer;font-weight:650}.tab.active{background:var(--blue);border-color:var(--blue);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px #20385c0a}
+h2{font-size:21px;margin:0 0 10px}h3{font-size:17px;margin:18px 0 8px}.muted{color:var(--muted)}.math{font-family:Cambria,"Times New Roman",serif;font-size:clamp(18px,2.5vw,23px);text-align:center;padding:13px;background:#f7f9fd;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.btn{border:0;border-radius:10px;padding:10px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#eaf0fb;color:#244b91}.btn.ghost{background:white;color:var(--blue);border:1px solid #b9ccef}.btn:disabled{opacity:.45;cursor:not-allowed}
+select,input{font:inherit;border:1px solid #cbd5e3;border-radius:9px;padding:9px;background:white;color:var(--ink);max-width:100%}
+.step{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.step.done{border-color:#8bcbb0;background:#f2fbf6}.step.current{border:2px solid var(--blue);background:#f5f8ff}.step h3{margin:0 0 6px}.feedback{padding:11px 13px;border-radius:10px;margin-top:10px;display:none}.feedback.show{display:block}.feedback.good{background:#eaf8f1;color:#126b49}.feedback.bad{background:#fff0f0;color:#a52c39}.feedback.info{background:#fff7e6;color:#805400}
+.choice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:white;padding:11px 13px;border-radius:10px;margin:8px 0;cursor:pointer;color:var(--ink)}.choice:hover{border-color:var(--blue);background:#f7f9ff}.choice.selected{border:2px solid var(--blue);background:var(--pale)}
+.domino-wrap{overflow-x:auto;padding:12px 4px}.dominoes{display:flex;gap:9px;min-width:max-content;align-items:center}.domino{width:54px;height:76px;border:2px solid #9aa9bf;border-radius:9px;background:#f2f5fa;display:flex;align-items:center;justify-content:center;font-weight:800;color:#7b8798;position:relative;transition:.25s}.domino:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #c1ccda}.domino.fall{background:#dff6e9;border-color:#199765;color:#116a49;transform:rotate(18deg) translateY(5px)}.domino.current{border-color:var(--blue);box-shadow:0 0 0 3px #2864dc22;color:var(--blue)}
+.progress{height:9px;background:#e8edf5;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:var(--blue);width:0;transition:.3s}
+label{font-weight:650;display:block;margin:8px 0 4px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.small{font-size:13px}.equation{font-family:Cambria,serif;font-size:19px;line-height:1.9}.hint{background:#fff8e9;border-left:4px solid #e4ad3f;padding:12px;border-radius:8px;margin-top:10px}
+.quiz-option{display:flex;gap:9px;align-items:flex-start;margin:8px 0}.quiz-option input{margin-top:6px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.card{padding:16px}header{padding:22px 18px}.tab{flex:1}}
+</style>
+</head>
+<body>
+<header><h1>Proof Lab <span style="font-weight:400">| 数学的帰納法</span></h1><p>証明を一段ずつ組み立てて、「なぜすべての自然数で成り立つのか」を理解しよう。</p></header>
+<main>
+<nav class="tabs" aria-label="学習メニュー">
+<button class="tab active" data-tab="learn">① しくみを理解</button>
+<button class="tab" data-tab="build">② 証明を組み立てる</button>
+<button class="tab" data-tab="diagnose">③ 間違いを診断</button>
+<button class="tab" data-tab="practice">④ 自力で挑戦</button>
+</nav>
+
+<section id="learn" class="panel active">
+<div class="grid">
+<div class="card">
+<h2>数学的帰納法の考え方</h2>
+<p>数学的帰納法は、次の2つを示すことで、命題がすべての自然数について成り立つと証明する方法です。</p>
+<div class="step"><h3>1. 最初の一歩（基底）</h3><p>最初の自然数（ここでは1）で命題が正しいことを確かめる。</p></div>
+<div class="step"><h3>2. 次へ進めること（帰納段階）</h3><p>ある自然数 <i>k</i> で正しいと仮定したとき、次の <i>k+1</i> でも正しいことを示す。</p></div>
+<div class="math">P(1) が成り立ち、 P(k) ⇒ P(k+1) が成り立つ</div>
+<p>この2つがそろうと、P(1)、P(2)、P(3)、…と、順番にすべての自然数へつながります。</p>
+</div>
+<div class="card">
+<h2>ドミノ倒しで考える</h2>
+<p class="muted small">「最初のドミノが倒れる」と「どれか1枚が倒れたら次も倒れる」がポイント。</p>
+<div class="domino-wrap"><div class="dominoes" id="dominoes"></div></div>
+<div class="row"><button class="btn" id="startDomino">最初から倒す</button><button class="btn secondary" id="nextDomino">次のドミノ</button><button class="btn ghost" id="resetDomino">リセット</button></div>
+<p id="dominoMsg" class="muted small" aria-live="polite">まず最初のドミノを倒してみましょう。</p>
+<div class="feedback info show">数学的帰納法では、ドミノを実際に全部倒す必要はありません。最初の1枚と、隣へ倒れる仕組みを証明すればよいのです。</div>
+</div>
+</div>
+<div class="card">
+<h2>証明の全体像</h2>
+<div class="math">① P(1) を示す　→　② P(k) を仮定する　→　③ P(k+1) を示す　→　④ 結論</div>
+<p>特に大切なのは、②の「仮定」は結論ではなく、③を導くために一時的に使う道具だということです。</p>
+</div>
+</section>
+
+<section id="build" class="panel">
+<div class="card">
+<div class="row" style="justify-content:space-between"><div><h2>証明を順番に組み立てよう</h2><p class="muted">例題：1 + 2 + … + n = n(n+1)/2 を証明する。</p></div><span class="small muted" id="buildCount">0 / 4 完了</span></div>
+<div class="progress"><span id="buildProgress"></span></div>
+<div class="math">P(n):　1+2+⋯+n = <span style="white-space:nowrap">n(n+1)/2</span></div>
+<div id="buildSteps"></div>
+<div class="row"><button class="btn secondary" id="buildHint">ヒントを見る</button><button class="btn ghost" id="buildReset">最初から</button></div>
+<div id="buildHintBox" class="hint" hidden></div>
+<div id="buildFeedback" class="feedback" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="diagnose" class="panel">
+<div class="card">
+<h2>間違った証明を診断しよう</h2>
+<p>次の説明には、数学的帰納法として不十分なところがあります。問題点を選んでください。</p>
+<div class="step"><p><b>ある生徒の証明</b></p>
+<p>① n=1 のとき、左辺も右辺も1なので成立する。</p>
+<p>② n=k のとき成立すると仮定する。</p>
+<p>③ したがって、n=k+1 のときも成立する。</p>
+<p>④ よって、すべての自然数 n で成立する。</p></div>
+<div id="diagnoseChoices"></div>
+<button class="btn" id="checkDiagnosis">診断する</button>
+<div id="diagnoseFeedback" class="feedback" aria-live="polite"></div>
+</div>
+<div class="card">
+<h2>もう一歩：なぜ不十分なのか</h2>
+<p>帰納法では「P(k) が成り立つと仮定する」だけでは足りません。その仮定を使って、実際に P(k+1) が導かれることを示す必要があります。</p>
+</div>
+</section>
+
+<section id="practice" class="panel">
+<div class="card">
+<h2>自力で証明に挑戦</h2>
+<p>次の命題を数学的帰納法で証明する流れを完成させましょう。</p>
+<div class="math">1+3+5+⋯+(2n−1)=n²</div>
+<div id="practiceArea"></div>
+<div class="row"><button class="btn secondary" id="practiceHint">ヒント</button><button class="btn ghost" id="practiceReset">やり直す</button></div>
+<div id="practiceHintBox" class="hint" hidden></div>
+<div id="practiceFeedback" class="feedback" aria-live="polite"></div>
+</div>
+</section>
+<footer>Proof Lab · 数学的帰納法の学習デモ · ブラウザ内で動作し、入力内容は送信されません。</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
+function feedback(el,msg,type='info'){el.textContent=msg;el.className='feedback show '+type;}
+/* Domino */
+let dominoIndex=0;const dominoes=$('#dominoes');
+function drawDomino(){dominoes.innerHTML='';for(let i=1;i<=8;i++){let d=document.createElement('div');d.className='domino'+(i<=dominoIndex?' fall':'')+(i===dominoIndex+1?' current':'');d.textContent=i;dominoes.append(d)}}
+function advanceDomino(){if(dominoIndex<8){dominoIndex++;drawDomino();$('#dominoMsg').textContent=dominoIndex===8?'8枚すべて倒れました。最初の1枚と連鎖の仕組みで全体を説明できます。':dominoIndex+'枚目まで倒れました。次の1枚も倒れると考えられます。'}else $('#dominoMsg').textContent='すべて倒れています。リセットしてもう一度試せます。'}
+$('#startDomino').onclick=()=>{dominoIndex=0;advanceDomino()};$('#nextDomino').onclick=advanceDomino;$('#resetDomino').onclick=()=>{dominoIndex=0;drawDomino();$('#dominoMsg').textContent='リセットしました。最初のドミノを倒してみましょう。'};drawDomino();
+
+/* Build exercise */
+const buildData=[
+{title:'ステップ1：基底を確認する',q:'n=1 のとき、右辺 n(n+1)/2 の値は？',opts:['0','1','2'],a:1,why:'1(1+1)/2 = 1 です。左辺も1なので P(1) は成立します。',hint:'n に 1 を代入して計算します。'},
+{title:'ステップ2：帰納法の仮定を書く',q:'n=k で成立すると仮定した式は？',opts:['1+2+⋯+k = k(k+1)/2','1+2+⋯+(k+1) = k(k+1)/2','1+2+⋯+k = k(k−1)/2'],a:0,why:'P(k) そのものを仮定します。次の段階を示す前に、仮定を正確に書くことが重要です。',hint:'命題 P(n) の n を k に置き換えます。'},
+{title:'ステップ3：次の段階を示す',q:'P(k+1) の左辺を、仮定を使って表した式は？',opts:['k(k+1)/2 + (k+1)','k(k+1)/2 + k','(k+1)(k+2)/2 − k'],a:0,why:'k+1 までの和は、k までの和に k+1 を足したものです。ここで帰納法の仮定を使います。',hint:'1+…+k+(k+1) と分け、最初の k 項に仮定を使います。'},
+{title:'ステップ4：整理して結論へ',q:'k(k+1)/2 + (k+1) を因数分解すると？',opts:['(k+1)(k+2)/2','k(k+2)/2','(k+1)²/2'],a:0,why:'k(k+1)/2+(k+1)=(k+1){k/2+1}=(k+1)(k+2)/2。これは n=k+1 を代入した右辺です。',hint:'(k+1) をくくり出し、k/2+1 を通分します。'}
+];let buildAt=0,buildDone=[];
+function renderBuild(){let root=$('#buildSteps');root.innerHTML='';buildData.forEach((d,i)=>{let box=document.createElement('div');box.className='step '+(buildDone[i]?'done':i===buildAt?'current':'');box.innerHTML='<h3>'+d.title+'</h3><p>'+d.q+'</p>';if(i===buildAt||buildDone[i]){d.opts.forEach((o,j)=>{let b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+j)+'. '+o;b.onclick=()=>{if(i!==buildAt)return; if(j===d.a){buildDone[i]=true;buildAt=Math.min(buildAt+1,4);feedback($('#buildFeedback'),'正解！ '+d.why,'good');$('#buildHintBox').hidden=true;renderBuild()}else feedback($('#buildFeedback'),'もう一度考えてみましょう。'+(i===0?' n=1 を代入して、左右を比べます。':'式の意味を一つずつ確認しましょう。'),'bad')};box.append(b)})}else{let p=document.createElement('p');p.className='muted small';p.textContent='前のステップを完成させると挑戦できます。';box.append(p)}root.append(box)});$('#buildCount').textContent=buildDone.length+' / 4 完了';$('#buildProgress').style.width=(buildDone.length/4*100)+'%';if(buildDone.length===4)feedback($('#buildFeedback'),'完成！ 基底 P(1) と、P(k) ⇒ P(k+1) を示せたので、すべての自然数 n で命題が成立します。','good')}
+$('#buildHint').onclick=()=>{if(buildAt<4){$('#buildHintBox').hidden=false;$('#buildHintBox').textContent='ヒント：'+buildData[buildAt].hint}else{$('#buildHintBox').hidden=false;$('#buildHintBox').textContent='すべてのステップが完成しています。'}}
+function resetBuild(){buildAt=0;buildDone=[];$('#buildFeedback').className='feedback';$('#buildHintBox').hidden=true;renderBuild()}
+$('#buildReset').onclick=resetBuild;renderBuild();
+
+/* Diagnose */
+const diagOpts=['帰納法の仮定を使って、P(k+1) を導く計算が書かれていない','n=1 の確認が間違っている','すべての自然数で成立するという結論が、帰納法では導けない','問題点はない'];
+let diagSelected=-1;diagOpts.forEach((s,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+'. '+s;b.onclick=()=>{diagSelected=i;document.querySelectorAll('#diagnoseChoices .choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};$('#diagnoseChoices').append(b)});
+$('#checkDiagnosis').onclick=()=>{if(diagSelected<0){feedback($('#diagnoseFeedback'),'まず、問題点だと思う選択肢を選んでください。','info');return}if(diagSelected===0)feedback($('#diagnoseFeedback'),'正解です。③では P(k+1) が成立する理由を示していません。帰納法の仮定を使った式変形などを示す必要があります。','good');else feedback($('#diagnoseFeedback'),'そこではありません。基底 n=1 は正しく、帰納法の結論も、2つの条件が証明されていれば導けます。③の説明に注目しましょう。','bad')};
+
+/* Practice */
+let pStep=0;const pData=[
+{q:'まず n=1 のとき、左辺と右辺は等しい？',opts:['1=1 で等しい','1=0 で等しくない','1=2 で等しくない'],a:0,why:'左辺は1、右辺は1²=1です。'},
+{q:'n=k で成立すると仮定すると、どの式？',opts:['1+3+⋯+(2k−1)=k²','1+3+⋯+(2k+1)=k²','1+3+⋯+(2k−1)=2k'],a:0,why:'P(k) をそのまま書いた式です。'},
+{q:'n=k+1 の左辺は、仮定を使うとどうなる？',opts:['k²+(2k+1)','k²+(2k−1)','(k+1)²−(2k+1)'],a:0,why:'次の奇数 2(k+1)−1=2k+1 を、k までの和に加えます。'},
+{q:'k²+(2k+1) を整理すると？',opts:['(k+1)²','k²+1','(k+2)²'],a:0,why:'k²+2k+1=(k+1)²。P(k+1) が示せました。'}
+];
+function renderPractice(){let root=$('#practiceArea');root.innerHTML='';if(pStep>=4){root.innerHTML='<div class="feedback show good">全問正解！ 基底と帰納段階の両方を示せました。したがって、すべての自然数 n で成立します。</div>';return}let d=pData[pStep];let h=document.createElement('h3');h.textContent='ステップ '+(pStep+1)+' / 4';root.append(h);let q=document.createElement('p');q.textContent=d.q;root.append(q);d.opts.forEach((o,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+'. '+o;b.onclick=()=>{if(i===d.a){pStep++;feedback($('#practiceFeedback'),'正解！ '+d.why,'good');$('#practiceHintBox').hidden=true;renderPractice()}else feedback($('#practiceFeedback'),'惜しい！ 命題の形と、k から k+1 に進むときに何を足すかを確認しましょう。','bad')};root.append(b)})}
+$('#practiceHint').onclick=()=>{if(pStep<4){$('#practiceHintBox').hidden=false;$('#practiceHintBox').textContent=['n=1 を代入し、奇数を1つだけ確認します。','n を k に置き換えた命題を書きます。','k までの和に、次の奇数を1つ加えます。','平方の公式 (a+b)²=a²+2ab+b² を思い出しましょう。'][pStep]}else{$('#practiceHintBox').hidden=false;$('#practiceHintBox').textContent='演習は完了しています。'}}
+$('#practiceReset').onclick=()=>{pStep=0;$('#practiceFeedback').className='feedback';$('#practiceHintBox').hidden=true;renderPractice()};renderPractice();
+</script>
+</body></html>
